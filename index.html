@@ -1,1 +1,293 @@
-<!DOCTYPE html>
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>第34～37弾＋DMPX-03・04＋DMPB-10 合算開封シミュレータ</title>
+<meta name="claude:search" content="デュエプレ第34～37弾とDMPX-03、DMPX-04、DMPB-10の合算開封シミュレータ。弾ごとのパック数と分解するカードを選び、1000回分の分解ポイントを比較できる。">
+<style>
+:root{--bg:#f4f6f8;--fg:#17202b;--sub:#596879;--panel:#fff;--line:#d5dde6;--ac:#c4261d;--bar:#1d8a4a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141b26;--fg:#e8edf4;--sub:#9fadbf;--panel:#1d2735;--line:#334155;--ac:#ff6a55;--bar:#4cc57e;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#141b26;--fg:#e8edf4;--sub:#9fadbf;--panel:#1d2735;--line:#334155;--ac:#ff6a55;--bar:#4cc57e;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px;border-left:6px solid var(--ac);padding-left:10px}
+h2{font-size:17px;margin:24px 0 8px}
+p{color:var(--sub);margin:4px 0}
+input[type=number]{width:96px;font:inherit;padding:8px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:4px}
+button{font:inherit;padding:8px 12px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:4px}
+#run{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:700;width:100%;padding:12px;margin-top:12px}
+details{border-bottom:1px solid var(--line);padding:6px 0}
+summary{font-weight:700}
+label{display:flex;gap:8px;align-items:center;padding:4px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:var(--line)}
+.stats div{background:var(--panel);padding:10px}
+.stats b{display:block;font-size:22px}
+.chart{display:grid;grid-template-columns:34px 1fr;column-gap:4px;font-size:10px;color:var(--sub);margin:0 12px 16px 0}
+.chart h3{grid-column:1/-1;margin:0;font-size:14px;color:var(--fg)}
+.chart p{grid-column:1/-1;font-size:12px;margin:0 0 8px}
+.ya,.plot{position:relative;height:180px}
+.ya span{position:absolute;right:0;transform:translateY(50%);line-height:1}
+.plot{border:solid var(--sub);border-width:0 0 1px 1px}
+.plot i{position:absolute;bottom:0;background:var(--bar);opacity:.8}
+.plot u{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
+.plot s{position:absolute;top:0;bottom:0;border-left:2px solid var(--ac);text-decoration:none}
+.plot s.med{border-left:2px dashed var(--fg)}
+.xa{grid-column:2;position:relative;height:18px}
+.xa span{position:absolute;top:0;transform:translateX(-50%);border-top:0;white-space:nowrap}
+.xa span::before{content:"";display:block;width:1px;height:4px;background:var(--sub);margin:auto}
+select{font:inherit;padding:8px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:4px}
+#tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#tabs button{flex:1;min-width:48px}
+#tabs [aria-pressed=true]{background:var(--fg);color:var(--bg);font-weight:700}
+.scroll{max-height:360px;overflow:auto;background:var(--panel)}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+th,td{padding:4px 8px;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--panel)}
+label small{margin-left:auto;color:var(--sub);text-align:right;white-space:nowrap}
+label span{min-width:0}
+#undo{position:fixed;right:12px;bottom:0;margin-bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);font-weight:700}
+#undo:disabled{display:none}
+main{padding-bottom:72px}
+#own{font-size:13px;margin-top:16px}
+#own details{padding-left:12px}
+.o{display:flex;gap:4px;align-items:center;padding:2px 0}
+.o span{flex:1;min-width:0}
+.o input{margin:0;width:18px;height:18px;flex:none}
+.pack>details{padding-left:12px}
+tr.avg td{background:color-mix(in srgb,var(--ac) 16%,var(--panel));font-weight:700;font-size:17px}
+.bd{margin-top:10px}
+.bd>div{overflow-x:auto;background:var(--panel)}
+.bd th{position:static}
+.bd td:first-child,.bd th:first-child{text-align:left;white-space:nowrap;position:sticky;left:0;background:var(--panel)}
+.bd td+td{min-width:76px}
+.bd em{display:block;height:6px;background:var(--bar);margin-left:auto;border-radius:2px}
+.bd tfoot td{font-weight:700}
+.sm{display:inline-flex;gap:6px;align-items:center;vertical-align:middle;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sm>span{width:5.5em}.sm>span:first-child{width:5em}.sm>span.p{width:3em;text-align:right}
+.sm>span.g{width:80px;height:10px;background:var(--line);border-radius:2px;overflow:hidden}
+.g i{display:block;height:100%;background:var(--bar)}
+</style></head><body><main>
+<h1>第34～37弾＋DMPX-03・04＋DMPB-10 合算開封シミュレータ</h1>
+<p>指定した所持枚数の状態（指定がなければ0枚）から開封し、分解で得られるポイントを1000回分計算します。</p>
+<h2>1回で開けるパック数</h2>
+<p>【第34弾 轟破と極弾】</p><div><input id="packs0" type="number" min="0" max="1000" value="100" inputmode="numeric" aria-label="【第34弾 轟破と極弾】のパック数"> パック <button data-k="0" data-p="0">0</button> <button data-k="0" data-p="10">10</button> <button data-k="0" data-p="50">50</button> <button data-k="0" data-p="100">100</button> </div>
+<p>【第35弾 無月と終葬】</p><div><input id="packs1" type="number" min="0" max="1000" value="100" inputmode="numeric" aria-label="【第35弾 無月と終葬】のパック数"> パック <button data-k="1" data-p="0">0</button> <button data-k="1" data-p="10">10</button> <button data-k="1" data-p="50">50</button> <button data-k="1" data-p="100">100</button> </div>
+<p>【第36弾 極罠と聖剣】</p><div><input id="packs2" type="number" min="0" max="1000" value="100" inputmode="numeric" aria-label="【第36弾 極罠と聖剣】のパック数"> パック <button data-k="2" data-p="0">0</button> <button data-k="2" data-p="10">10</button> <button data-k="2" data-p="50">50</button> <button data-k="2" data-p="100">100</button> </div>
+<p>【DMPX-03 PRECIOUS IDOL FESTIVAL】</p><div><input id="packs3" type="number" min="0" max="1000" value="100" inputmode="numeric" aria-label="【DMPX-03 PRECIOUS IDOL FESTIVAL】のパック数"> パック <button data-k="3" data-p="0">0</button> <button data-k="3" data-p="10">10</button> <button data-k="3" data-p="50">50</button> <button data-k="3" data-p="100">100</button> </div>
+<p>【第37弾 虹帝∞命動】</p><div><input id="packs4" type="number" min="0" max="1000" value="100" inputmode="numeric" aria-label="【第37弾 虹帝∞命動】のパック数"> パック <button data-k="4" data-p="0">0</button> <button data-k="4" data-p="10">10</button> <button data-k="4" data-p="50">50</button> <button data-k="4" data-p="100">100</button> </div>
+<p>【DMPX-04 PLAY'S TWINPACT PROJECT PACK】</p><div><input id="packs5" type="number" min="0" max="1000" value="100" inputmode="numeric" aria-label="【DMPX-04 PLAY'S TWINPACT PROJECT PACK】のパック数"> パック <button data-k="5" data-p="0">0</button> <button data-k="5" data-p="10">10</button> <button data-k="5" data-p="50">50</button> <button data-k="5" data-p="100">100</button> </div>
+<p>【DMPB-10 LEGEND OF PLAY'S 2027】</p><div><input id="packs6" type="number" min="0" max="1000" value="100" inputmode="numeric" aria-label="【DMPB-10 LEGEND OF PLAY'S 2027】のパック数"> パック <button data-k="6" data-p="0">0</button> <button data-k="6" data-p="10">10</button> <button data-k="6" data-p="50">50</button> <button data-k="6" data-p="100">100</button> </div>
+<p id="warn" role="status"></p>
+<details id="own"><summary>所持カードを指定する（新規の方は不要）</summary><p>持っている枚数の分だけチェックします。全パターン共通です。</p><p><strong>所持カードは基本的に分解の対象にせず、4枚を超える余剰分解の計算にだけ使います。</strong></p><details><summary>手持ちのカードの分解設定</summary><label><input type="checkbox" id="ownbreak">手持ちのカードも、分解リストの基準通りに分解する</label><p>オンにすると、各パターンで分解にチェックしたカードは、所持分も通常版として分解ポイントに加えます。</p></details></details>
+<h2>分解するカード</h2>
+<p>チェックしたカードはすべて分解します。それ以外は4枚まで残し、超えた分はプレミアム版から分解します。</p>
+<div id="tabs"></div>
+<details id="ops"><summary>パターンの操作（コピー・削除・書き出し）</summary>
+<div><select id="src" aria-label="コピー元"></select> <select id="scope" aria-label="コピーする弾" style="max-width:100%"></select> <button id="copy">このパターンにコピー</button> <button id="del">選択中のパターンを削除</button></div>
+<p id="msg" role="status"></p>
+<p><button id="reset">チェックをデフォルトに戻す</button> <button id="exp">チェック内容を書き出す</button></p><textarea id="code" rows="6" readonly hidden aria-label="書き出したチェック内容" style="width:100%"></textarea></details>
+<div id="list"></div>
+<button id="run">1000回シミュレーションする</button>
+<div id="out" hidden>
+<h2>取得ポイントの比較</h2><div class="scroll"><table id="stats"></table></div>
+<p><small><b>A案</b>　カードとして強くても非環境は分解<br><b>B案</b>　環境デッキ採用候補レベルすら分解<br><b>C案</b>　1週間後に辞める人向けの分解</small></p>
+<details class="bd"><summary>弾ごとの平均ポイント</summary><p>複数の弾から出たカードの分解ポイントは、引いた枚数の割合で弾に分けています。</p><div><table id="bySet"></table></div></details>
+<details class="bd"><summary>レアリティごとの平均ポイント</summary><div><table id="byRar"></table></div></details>
+<h2>ポイントの分布</h2>
+<label><input type="checkbox" id="same" checked>全パターンで横軸をそろえる</label>
+<p>縦軸は回数、横軸はポイントです。赤の実線が平均値、破線が中央値です。密集部分を拡大するため、上下各1%程度の外れた結果はグラフから省いています。</p><div id="hist"></div>
+<h2>1000回の結果</h2><div class="scroll"><table id="rows"></table></div>
+</div>
+</main>
+<button id="undo" disabled>1つ戻る</button>
+<script>
+const PT={"バラギアラ5種":[400,1100],MC:[800,2300],SR:[600,1700],VR:[200,550],R:[70,200],UC:[20,60],C:[10,30]};
+const D34=[
+["MC",.09,"ジョット・ガン・ジョラゴン"],["MC",.03,"ジョット・ガン・ジョラゴン（Sec1）|ジョット・ガン・ジョラゴン（Sec2）|キングダム・オウ禍武斗/轟破天九十九語（Sec）"],["MC",.12,"キングダム・オウ禍武斗/轟破天九十九語"],
+["SR",.15,"ガヨウ神|星門の精霊アケルナル/スターゲイズ・ゲート|アイアン・マンハッタン|百万超邪 クロスファイア（UGC）|ドルツヴァイ・アステリオ"],
+["SR",.12,"第九魔導執行官 コーラレヒト|龍装艦 ゴクガ・ロイザー|勝利龍装 クラッシュ“覇道”"],["SR",.09,"龍装鬼 オブザ08号/終焉の開闢"],
+["SR",.03,"第九魔導執行官 コーラレヒト（Sec）|龍装艦 ゴクガ・ロイザー（Sec）|龍装鬼 オブザ08号/終焉の開闢（Sec1）|龍装鬼 オブザ08号/終焉の開闢（Sec2）|勝利龍装 クラッシュ“覇道”（Sec）"],
+["VR",.375,"燃えるデット・ソード|ザンジェットW7|龍装の悟り 天命/ヘブン・デ・エンドレーサ|奇石 ミクセル/ジャミング・チャフ|超運命 アミダナスカ|機術士ディール/「本日のラッキーナンバー！」|ルソー・モンテス/法と契約の秤|無明夜叉羅ムカデ|カツラデランス/「アフロ行きま～す！！」|ロック“SPK”スピーカー|黒豆だんしゃく/白米男しゃく|ハイパー・ギガタック/ギガタック・ハイパー・トラップ"],
+["VR",.15,"ヘブンズ・ゲート（UGC）|終末の時計 ザ・クロック（UGC）"],
+["R",.5,"ジョニー＆ジョラゴン ～Jの意志～|キング・ザ・セプトン|煌メク聖晶 弩楼/ビスティック・マース|帰還の精霊シュマヌマージ|再唱の拾い 界集|ノヴァルティ・エントリオ|無法地帯 マクラーゲン/無法警報PSY|詠唱の担い手 ダイブアオ|貝獣 ウーニ|泡の魔神・アワンデス|卍 デ・ルパンサー 卍/葬爪|凶鬼92号 デンカ/世紀末ハンド|蛇修羅コブラ|堕魔 ヴァイシング|ツイン“LES”ポール/「ミュージック・スタァァァト!!!」|暴走 ザバイク/ブンブン・バースト|グッド“MSL”バウンサー|ワイルド・シールド・クライマックス|たいがぐり/栗拾設計図|リ・ハナッキ・パンツァー|トテントンタン|オーロラ・ピカンチ"],
+["UC",30/26,"フットンダ/ネルネ・ネルネルネ|ジョバート・デ・ルーノ|鉄拳の構え 幻惚/テッケニア・スパーク|青守銀 ダンケ|戦の傾き 護法|フェザン・ルーラー|水面護り ハコフ/蓄積された魔力の縛り|貝獣 ホシカラ|貝獣 ホビノ|貝獣 ギューホ|歴史を語るブレイン|傀儡将ボルギーズ/ジェニコの知らない世界|ハク★ヨン|凶鬼28号 ガツン|堕魔 ドゥンブレ|怨王の死鎌|スニーク戦車 オーリー/トゲ玉・キャノンボール|救世主ウマシカ|グングン☆マグネットマン|クラフト・チュリス|バッドドッグ・スクラッパー|大神秘の超人|ゼロノ・スタッガー|ナ・ハナキ・リー|レココン|ワ・タンポーポ・タンク"],
+["UC",.15,"ダーク・ライフ（UGC）"],
+["C",52.4/30,"ガンバG/ガガン・ガン・ガガン|オッケーBros.|ジョラゴン・リロード|青守銀 ニプローハ/ニプローハ・アロー|マモリノ裁徒|奇石 ルービク|赤攻銀 シュクラン|クイック・スパーク|不滅ノ裁キ|貝の理解者 カチカッチン/サンキュー・ホタッテ|貝獣 ゴマキ/突撃ゴッチン・ヘッド|シンカイガンガン|第九才媛 ハチマ|貪欲な若魔導士 ミノミー|六奇怪の一 ～還らぬ兵士～|凶鬼96号 ガースー/黒光りの毒ガス|堕魔 グリディナ|テン★カッツ|堕魔 ザンバリー|塵王の黒穴|キリモミ・チュリス/キリモミ昇チュー拳|“弾衆”ブレイキン|The タンタン漢|おしゃかなクン|ツリンボー・ファイアー|ケタノッコ・タンク/ケタノビール・ランサー|イチゴッチ・タンク/レッツ・ゴイチゴ|さくらいおん|いのししとう|フルール・ライフ"]];
+const D35=[
+["MC",.12,"卍月 ガ・リュザーク 卍/卍・獄・殺|Q.Q.QX./終葬 5.S.D."],["MC",.09,"“轟轟轟”ブランド"],["MC",.15,"最強虫 ナゾまる"],
+["MC",.03,"卍月 ガ・リュザーク 卍/卍・獄・殺（Sec）|“轟轟轟”ブランド（Sec1）|“轟轟轟”ブランド（Sec2）|Q.Q.QX./終葬 5.S.D.（Sec）"],
+["SR",.12,"キング・ザ・セプトン7/7777777|龍装の調べ 初不/ホーリー・スパーク|煌メク聖戦 絶十|龍装艦 チェンジザ/六奇怪の四 ～土を割る逆瀧～|火夜のフラム・アルテ"],
+["SR",.03,"キング・ザ・セプトン7/7777777（Sec）|龍装の調べ 初不/ホーリー・スパーク（Sec）|煌メク聖戦 絶十（Sec）|龍装艦 チェンジザ/六奇怪の四 ～土を割る逆瀧～（Sec）|火夜のフラム・アルテ（Sec）"],
+["SR",.15,"蒼神龍バイケン（UGC）|ビシャモンス・デーケン/「深淵より来たれ、魂よ」|ナ・チュラルゴ・デンジャー/ナチュラル・トラップ"],
+["VR",.375,"出前百丁 チャル名人|光サス奇跡ノ裁徒|煌世の剣 メシアカリバー|遣宮使 ネオンクス/ネオ・ブレイン|怒りの赤髭 ゴセントラス/目覚めし鋼牙のブレイン|龍装医 ルギヌス/地獄のゴッド・ハンド|凶鬼悪号 デモンスパイン/デーモン・ハンド|堕魔 ヴォーミラ|龍装車 マグマジゴク/地獄スクラッパー|カブトリアル・クーガ/ミステリー・ディザスター|ラルド・ワースピーダ/H.D.2.|龍装者 ジスタジオ"],
+["VR",.15,"アルカディア・スパーク（UGC）"],
+["R",11/21,"波乗りザブンプル|龍装者 シャイニー/エッジ・スパーク|ハヤブサノ裁徒Z/ヒーリン・マスカラス|ギラメシア †|フラッシュ・スパーク|龍装者 ヴィヌフィース/究めし優美のブレイン|潜水兎 ウミラビット|空中南極 ペングィーナ|ブレイン珊瑚の仙樹|堕魔 グリール|堕魔 ドゥスン|スーパー・デーモン・ハンド|ムシ無視のんのん/灰になるほどヒート|“真友”チュリス|サイコロプス|グレイト“S-駆”|ゼンメツー・スクラッパー|オブラディ・ホーネット/「Let it Bee！」|ファビュラ・スネイル/ゴルチョップ・トラップ|マツぽっくん|ゴールデンデン・トラップ"],
+["R",.15,"デモンズ・ライト（UGC）"],
+["UC",30/22,"奇石 シダース|ミソラノ裁徒Z|スパーク×スパーク|巡ル運命ノ裁キ|遣宮艦 タマテガメ/時を御するブレイン|エイエイオー|歩く賄賂 コバンザ|愛されし者 イルカイル|ブレイン×ブレイン|マッ★カーツ/魔渇弓・冥|堕魔 ヴォシンバ|堕魔 ドゥリケン|ハンド×ハンド|暴走 ザクルマ/「緊急発進だ!!」|フット坊主|バンバン戦車 バンチュー|轟車 “G-突”|スクラッパー×スクラッパー|エイトビートルズ/R.C.4.|S.Q.QX/5.S.U.|龍装車 トメイテオ|トラップ×トラップ"],
+["C",52.25/25,"The フクロ漢|百全の備え 品紅/モモンド・コール|閃光の恵み 地略|ブロクノ裁徒Z|緑知銀 ターシェ|ロジック・スパーク|暴君 アーザラン/コザラン攪乱大混乱|貝獣 イカリヤ|知識の宮法師 スイゲツ|エターナル・ブレイン|時を戻す水時計|強欲医 ハート|カニ★ニカ|堕魔 グリナイブ|スキャット・ハンド|スクラプ・チュリス|“E-闘”ララッタ|“K-殴”ララッタ|ミサイル“J-飛”|ゴゴゴ・Go1・ナックル|アカシシーマ/レッド・アグラフ|雪風妖精チャユニクス/スノー坊のパトロール|ツムトラプ・タンク|ツクっちょ|デンジャラス・トラップ"],
+["C",.15,"熱湯グレンニャー（UGC）"]];
+const D36=[
+["MC",.09,"煌世主 サッヴァーク†"],["MC",.12,"超機動罠 デンジャデオン/地獄極楽トラップ黙示録"],["MC",.03,"煌世主 サッヴァーク†（Sec1）|煌世主 サッヴァーク†（Sec2）|超機動罠 デンジャデオン/地獄極楽トラップ黙示録（Sec）"],
+["SR",.12,"無双の縛り 達閃/パシフィック・スパーク|次元の嵐 スコーラー|ゴリガン砕車 ゴルドーザ/ダイナマウス・スクラッパー|“B-零朱”レイド|龍罠 エスカルデン/マクスカルゴ・トラップ|ドンジャングルS7"],
+["SR",.03,"無双の縛り 達閃/パシフィック・スパーク（Sec）|次元の嵐 スコーラー（Sec）|ゴリガン砕車 ゴルドーザ/ダイナマウス・スクラッパー（Sec）|“B-零朱”レイド（Sec）|龍罠 エスカルデン/マクスカルゴ・トラップ（Sec）|ドンジャングルS7（Sec）"],
+["SR",.15,"卍堕呪 ゾグジグス|牙修羅バット/真血染める闇牙|ニコル・ボーラス（UGC）"],
+["VR",.375,"Vチャロン|龍装者 デュオ・コマンドー|魂穿ツ煌世ノ正裁Z|卍 ギ・ルーギリン 卍/卍獄ブレイン|超宮城 コーラリアン|堕魔 ジグス★ガルビ|卍月の流星群|DB“ファンク”C-軍|こたつむり|虹出づる繭 ミノガミ/帝の目覚め|DX銃斬首領 SEVEN|ソーナンデス"],
+["VR",.15,"ドラゴンズ・サイン（UGC）"],
+["R",11/21,"ノリのりん|オヴ・シディア†|聖煌ノ天帝 絶兆|天門ノ裁キ|集結ノ正裁Z|南海の捜索者 モルガラ/トリプル・ブレイン|超宮兵 マノミ|堕呪 ザフィヴォ|セイレーン・コンチェルト|堕天ノ黒帝 絶十|メガロ・デストロイト|連殺の卍月ハンド|メガブースト・チュリス/「ぶっ飛び特攻ッス！」|龍装者 バルチュリス|ど・真ん中太郎|ゴゴゴ・Cho絶・ラッシュ|レレディ・バ・グーバ/ツインパクト・マップ|コンダマ/魂フエミドロ|ジャンゴ・ニャーンズ|ニルバーナー|ダダダッシュX"],
+["R",.15,"異端流し オニカマス（UGC）|神秘の宝箱（UGC）"],
+["UC",30/22,"奇石 イシガネ/センキン・ウォール|転生ノ正裁Z|堅珠ノ正裁Z|第六戦街 ラヴ・ガトラー/漆黒の裏六戦街|ガ・ルビーズ|堕呪 ンカヴァイ|堕呪 ウキドゥ|グロティス・インカーン/陰影なる印影|紅弔の魔人 ギリアール/闘い踊る凶器|ティン★ビン|怪転医 ショルダ|堕魔 ドゥリンリ|アーチャー・チュリス/ボルカニック・アロー|龍装者 トラッシュ・ナック/「お前もやったれや！」|ピアノザウルス|パラシュー・チュリス|“R-夢”ララッタ|ふでがき師匠/一筆奏上！|The ガッツリ漢|社員マスカット|タイク・タイソンズ|キューデン・トラップ"],
+["C",52.4/25,"ソプラノ裁徒/メロディアス・メロディ|五導の並び 蓮多|奇石 ウチガネ|浄化ノ正裁Z|天樹ノ正裁Z|龍装者 バタラス/ネプタラン・ウェイブ|貝獣 ラリア|ソー☆ギョッ|堕呪 カージグリ|堕呪 バレッドゥ|凶鬼93号 ジャジャン/冥界からの重低音|堕魔 ヴァイプシュ|堕魔 ヴォジャワ|夜更人形ジェニコ|堕魔 ドゥジード|The カレーラー漢|バルーン・チュリス|“M-瑠”ララッタ|ガンガン・G・B|おテントさん|天体かんそ君|シューズッキュン|メイプル超もみ人|ボーボボ・ボーボ坊|ローラー雪だるま"]];
+const DI=[
+["MC",.12,"神歌の天后 ヘブンズ・キリコ|「獅福」の頂 ライオネル・クローネ|超神星HADES・ドラゲリオン|超開拓妖精アジサイ！|神羅ボルシャック・ライジング・NEX"],
+["MC",.03,"神歌の天后 ヘブンズ・キリコ（Sec）|「獅福」の頂 ライオネル・クローネ（Sec）|超神星HADES・ドラゲリオン（Sec）|超開拓妖精アジサイ！（Sec）|神羅ボルシャック・ライジング・NEX（Sec）"],
+["SR",.15,"「呪装」の頂 サスペンス・キュリオス|ボルシャック・クロス・NEX/ボルシャック英雄譚|大河聖霊プリマ・ドラード|神滅竜騎ネルガルザーク|円蓋類武士目 アリナティウス"],
+["VR",.375,"神託アイドル！ コットン/「コットンにおまかせなのだわ！」|漆黒アイドル！ ダーク・ルピア/「闇より昏き歌を聞け！」|太陽アイドル！ コッコ・ルピア/「ボルシャック・ライブ、始まりです！」|真面目アイドル！ カスミ/「私についてきてください！」|蒼狼の御先 トユケテラス/「この歌はきっと、貴方の心に届く」|聖霊王ナルカミ|「終焉」の頂 オーエン・ザ・ロード|ボルシャック・ドラゴン/決闘者・チャージャー|聖竜ボルシャック・ウルフェウス|-LUPIARISE-|海滅竜騎ゾルザーク|ハラグロ祭り～アイドルのその先へ～"],
+["VR",.15,"神託アイドル！ コットン/「コットンにおまかせなのだわ！」（PCC）|漆黒アイドル！ ダーク・ルピア/「闇より昏き歌を聞け！」（PCC）|太陽アイドル！ コッコ・ルピア/「ボルシャック・ライブ、始まりです！」（PCC）|真面目アイドル！ カスミ/「私についてきてください！」（PCC）|蒼狼の御先 トユケテラス/「この歌はきっと、貴方の心に届く」（PCC）|魔導書院 クラムノウレッジ（PCC）|ドンドン吹雪くナウ（PCC）"],
+["R",.5,"天運ゼニスクラッチ|「創世」の頂 セーブ・ザ・デイト|光神龍チェンクン|創世と終焉のゼニスパーク|蒼神龍セミラミス|蒼神龍クォ・ヴァディス|黒神龍サラバ・シカラバ|マグナム・ルピア/クリムゾン・チャージャー|ボルシャック・サンライト・NEX|ボルシャック・ロイヤル|武芸妖精ダフネ|再生妖精スズラン|巫従の精霊カンナビ|電海の精霊ヤスガワラ|策士のカルマ シフォン|「秘福」の極 ライオネル・グロリア|蒼黒神龍バビロン・ヴェイル|神滅旋竜バルガアサルト|猛菌妖精コナユキ’26|秋祭妖精リップル’26|ボルシャック・サンナックル・NEX|「破壊の赤！スクラッパーレッド！」「知識の青！ブレインブルー！」「魅惑の緑！トラップグリーン！」「閃光の黄色！スパークイエロー！」「強欲の紫！ハンドパープル！」「ブレイクあるところに我らあり！シールド戦隊、トリガージャー!!」"],
+["R",.15,"集結ノ正裁Z（PCC）|堕魔 ドゥポイズ（PCC）|神秘の宝箱（PCC）|「破壊の赤！スクラッパーレッド！」「知識の青！ブレインブルー！」「魅惑の緑！トラップグリーン！」「閃光の黄色！スパークイエロー！」「強欲の紫！ハンドパープル！」「ブレイクあるところに我らあり！シールド戦隊、トリガージャー!!」（PCC）"],
+["UC",30/26,"「逆相」の頂 オガヤード・スンラート|懐疑の虎狼 ミラーズホロウ/「汝は偽名なりや？」|ピースアイドル！ ピース・ルピア/「みんなにピースを与えましょう～」|天恋妖精キョウメイ|ケンザン・チャージャー|秘福 ミスティック・ブローチ|ゲキカワアイドル！ キューティー・ルピア/「キュートなだけじゃ、ないんだよ？」|ヤオトメ|猛菌魚雷ヤサカノフカ|涼夏妖精カクラン|黒神龍アブゾ・ムジカ|偽りの名 ドレッド・ブラッド|闇誦のイザナイ チリ|ハンド・オブ・ウィッシュ|秘福 サスペンス・ブーツ|マッハアイドル！ マッハ・ルピア/「僕のスピードに追い付いてきて！」|ボルシャック・ハルバード|筋肉アイドル！ マッス・ルピア/「ここがマッスル・チャンスだぞ！！」|楽鍵妖精ツツジ|琵琶妖精チャミリア’26|リリイベもおまかせっだよ！|神領の精霊ミクリヤ|爆進オリジナル・チューニング|ボルシャック・スパーク・フェス|D.A.P.I. ROCK|ボルシャック・サンシュタット"],
+["C",51.05/30,"光器ワカヒルメ|ピュアオリジナル|ドリーミィ・ルピア|慈愛のイザナイ フリル|秘福 クルト・マイク|エンペラー・タイクーン|アメノン|一雨妖精ミズバショウ|猛菌封魔カリス|「アイドル計画」始動|黒神龍ジョブヴェール|真滅神官フェンネル|黒神龍マリシラ|黒神龍クランキーヴィーン|秘福 キナコ・カチューシャ|ボルシャック・バトクロス|レクタ・アイニー|スパルタ・ルピア|伝説妖精マリニャン’26|伝説妖精エリカッチュ’26|伝説妖精サエポヨ’26|ユラリ・ルピア|Shin-Ka Musical|神光のカルマ ウイ|せれしす・ぷろもーしょん|神滅翔天マガマガ・ルピア|チョイワ・ルピア|護聖妖精ジャスミン’26|戦攻妖精クルメル’26|全通妖精レチア"],
+["C",.15,"巨大設計図（PCC）|ブレイン・タッチ（PCC）"]];
+const D37=[
+["MC",.135,"オラマッハ・ザ・ジョニー"],
+["MC",.105,"始虹帝 ミノガミ"],
+["MC",.03,"オラマッハ・ザ・ジョニー（Sec）|始虹帝 ミノガミ（Sec1）|始虹帝 ミノガミ（Sec2）"],
+["MC",.15,"龍の極限 ドギラゴールデン（UGC）"],
+["SR",1.17/7,"闘門の精霊ウェルキウス|超煌ノ裁キ ダイヤモン将|卍 新世壊 卍|凶鬼02号 ドゴンギヨス"],
+["SR",1.17/7-.03,"不夜城艦 クランヴィア|月下卍壊 ガ・リュミーズ 卍"],
+["SR",1.17/7-.06,"龍星装者 “B-我”ライザ"],
+["SR",.03,"不夜城艦 クランヴィア（Sec）|月下卍壊 ガ・リュミーズ 卍（Sec）|龍星装者 “B-我”ライザ（Sec1）|龍星装者 “B-我”ライザ（Sec2）"],
+["SR",.15,"S級不死 デッドゾーン（UGC）"],
+["VR",.375,"奇石 トランキー/アイ・オブ・ザ・タイガー|奇石 ベイブレンラ/スーパー・エターナル・スパーク|天地ヲ別ツ龍断ノ裁キ|水晶の記録 ゼノシャーク/クリスタル・メモリー|阿修羅ンチュラ/傀儡が来る！|凶鬼卍号 メラヴォルガル|卍夜の降凰祭|金運メカ マネーキング/「千客万来砲にゃ！」|ほめほめ老/ホメホメ老句|“閃忍勝”威斬斗|天上天下双極∞|極楽轟破5.S.トラップ"],
+["VR",.15,"音精 ラフルル（UGC）"],
+["R",.55,"金剛の断ち 那暮/ダイヤモンド・カッター|龍蒼者 ゼブルエ/ローゼス・ブルーム|A.Q.C|叡智の聖騎士 スクアーロ/エナジー・ライト|龍装者 グレノス/海郷楽園 パールパーク|貝獣 ハボウ/シェル・ストリーム|堕呪 ギャプドゥ|フェルナンド・ソシュール/プライマル・スクリーム|ゲオルグ・バーボシュタイン/ゴースト・タッチ|凶鬼砕号 バリレッダ|ビックリーノ|“B-暴” 砲台 ストロンガ/絶対無敵シールド|龍爪者“SVN”ムソウ/二爪流トレーニング|メガゴーワン・チュリス/ゴゴゴ・Go1・ナックル|印鑑D|暴命天 バラギアラ/ガイアの目覚め|ストロング・ゴライアス/氷結ハンマー|カワモリデン/リーフストーム・トラップ|ラドン・ベップバーン|メッサー・シュミット"],
+["R",.15,"ロスト・チャージャー（UGC）"],
+["UC",30/21,"三身の歩み 復器/フッキード・リカバリー|赤攻銀 ハムラービ/ハムラティス・ジャッジ|封鎖の誓い 玄渦|裁キノ聖堂 ラ・ファミリエ|満開軍艦 グラービエ/過激カキアゲイン|オト☆トメ|堕呪 エアヴォ|堕呪 ゴンパドゥ|エミール・シオラン/怒髪の鎮魂打|凶鬼12号 ジャーゴン/邪魂創世|ジル・トクヴィル|零王の円卓|フット“FNT”ジスタ/火の玉ドライシュート|フロウ“GIG”ロール|E-GO55|バイクロ・チュリス|ブットビ・スクランブル|The スタミナ漢/「へい！スタミナ一丁！！」|ヴァム・ウィングダム/ソニック・ダンス|コム・クルーザー|虫取りアーミー"],
+["C",52.4/23,"青守銀 シュティムト/シュティムト・ブリッツ|奇石 アンコバ/ブツブッツ・レイン|緑知銀 ジェンバン|紫天ノ裁キ|裁キノ聖堂 レ・リョーカク|貝獣 マーデク/クラムダンク|ソー☆ジェ/ジェミニ・バインド|遺跡隠れ ダンゴウ|堕呪 ルアグリ|堕呪 シュノドゥ|凶鬼17号 ザック/ザクザク十七連打|被売医 タックン/喉から狙い打ち|ストロング・ゲドー 卍|堕魔 ヴォメイル|堕魔 ドゥベル|フンバルさん/フンバ・フライ・ダイ|ゲキトツ汽車 アイアン/ポットショット|ギーク・チュリス|スケボー・チュリス|バー・キューベー/クー・ラクタロウ|スコプンプン|The ネギミソ漢|オラオラ・ジョーカーズ"]];
+const X4=[
+["MC",.12,"神聖岐 スターゲイザー/スペクトラム・サイン|「祝誓」の頂 ウェディング・グレイス"],
+["MC",.03,"神聖岐 スターゲイザー/スペクトラム・サイン（Sec）|「祝誓」の頂 ウェディング・グレイス（Sec）"],
+["SR",.15,"God of Dream/Grenade of D-moll|終末の監視者 ジ・ウォッチ|偽りの星夜 ベールアップ/ブライダル・ゲート|炎龍宣言 鬼丸「爛武」/鬼丸秘伝ビクトリー・フレイム|地龍仙ロマネアース/仙なる大地|アカシック・ゼノン"],
+["SR",.12,"クリスタル・ツヴァイランサー/インビンシブル・テクノロジー|暗黒破壊皇インフェルノ・シーザー/超煉獄魔弾DOOM"],
+["SR",.03,"クリスタル・ツヴァイランサー/インビンシブル・テクノロジー（Sec）|暗黒破壊皇インフェルノ・シーザー/超煉獄魔弾DOOM（Sec）"],
+["VR",.375,"Grow in order/Guard of Dolce|偽りの王 ナンバーナイン/歓喜の歌|連珠の精霊アガピトス/「仲間たちと共に」|氷牙アクア・マルガレーテ卿/スペルブック・チャージャー|残虐覇王デスカール/ロスト・ソウル|偽りの星夜 スター・イン・ザ・ラブ|紅に染まりし者「王牙」/クリムゾン・ビクトリー|ボルメテウス・ホワイト・ドラゴン/ボルメテウス・レジェンド・フレア|仁角の超人/桜舞う・チャージャー|魔光大帝ネロ・グリフィスII世|ボルシャック・NEX/スーパー・スパーク|ドンドン水撒くナウ"],
+["R",11/21,"龍聖霊ウルフェウス/ヘブンの衝撃|真実の聖霊王 レオ・ザ・スター|フフーン/シニカル・マジック|ガチャンコ ガチマリン/ガチャンコ・サイン|アクア・レガトゥス|偽りの星夜 ハネムーン/ジャスト・マリード|魔刻の斬将オルゼキア/訪れる魔の時刻|偽りの星夜 ドラジェサーブ/リターン・フェイバー|暗黒獣ヤミノシーザー/魔弾インフェルノ・ディセント|鳳翔竜騎ソウルピアレイジ/高貴なる魂炎|幻獣竜機ボルパンサー/ブレイズ・インパクト|ヤルモ/バーニング・コール|口寄の化身/強欲の王国|ラ・ズーネヨマ・パンツァー/逆転のオーロラ|桜舞う門出|アクア・スペルブルー/インビンシブル・オーラ|天雷の導士アヴァラルド公/魔弾アルカディア・エッグ|電脳の女王 アリス/不埒な再侵入|天雷龍姫エリザベス/インビンシブル・フォートレス|クエリ/エントリー・プログラム|剛撃電脳 サンシュウ"],
+["R",.15,"ウェディング・ゲート（PCC）|レレディ・バ・グーバ/ツインパクト・マップ（PCC）"],
+["UC",30/22,"ゴウカイ/エキサイト・スウィング|光器ペトローバ/ソーラー・コミューン|十極 ジョバンチュ/Genesis of Drillball|キング・レムリア/ワンダー・スパイラル|アクア・スターガール/スクールライフ・チャージャー|電脳海王ネオングライド/エナジー・ストリーム|アクア・バッド/バッド・フラッド|暗黒の騎士ザガーン/「一方的に勝つに決まっている」|祝詞の堕天ユイマール|祝宴の堕天カナガナトゥ|メテオキャノン・ドラゴン/コメット・チャージャー|鬼姫セッカ/鬼奥義 セッカギリ|偽りの名 13/種族選別|ダワワ/ダワダワ・ライフ|修験の超人/ギャーテイ・ネンブツ|シビレアシダケ/インビンシブル・パワー|第六戦街 ラヴ・ガトラー/インビンシブル・アビス|腐敗勇騎マルドゥクス/のろいとテラーの贈り物|無双霊騎ラルゴバニス/霊龍の呼び声|綺羅王女プリン/ハンター☆エイリアン仲良しビーム|未来妖精ミクル/ミラクル・ブレイン|青銅のバンビシカット/「我が力、しかと見よ！」"],
+["C",52.7/25,"透明妖精リリン/妖精のプレリュード|Dream idylle/究極・チャージャー|光神龍セブンス/バイオレン・スパーク|魔光王機デ・バウラ伯/魔弾グローリー・ゲート|魔光霊騎マヌエリ/魔弾トワイライト・シールド|氷牙レオポル・ディーネ公/エマージェンシー・タイフーン|氷牙フランツI世/魔弾オープン・ブレイン|アクア・ハルフォート/ストリーミング・ビジョン|アクア・プリースト|邪眼死爵ゲーネフ卿/魔弾ゲーネフ・ソーン|終断δ ドルブロ/ボーンおどり・チャージャー|祝儀の堕天チャーマジュン/ファースト・バイト|魔光ドラム・トレボール/魔弾バレット・バイス|激竜王/ガイアール流激烈竜王破・滅|爆獣ダキテー・ドラグーン/勝負だ！チャージャー|爆獣ボルカグレンオー/魔弾ボルカ・ヒート|摩破目 ナトゥーラ・トプス/ストンピング・ウィード|爆獣パンダ・ブーリン/魔弾パンダフル・ライフ|西南の超人/断断打つべしナウ|勇気と知識 テスタ・ロッサ＆アリス/「行くぜアリス!」「行けるわテスタ!」|メルゲ否男/「今も我らの願いはただひとつ」|爆獣イナバ・ギーゼ/魔弾ソウル・キャッチャー|霊騎幻獣ウルコス/ゲット・フォーチュン|剛撃電磁サイバゴン/策略と魅了の花籠|幻翔精ガントラレチア/翔天と天恵の声援"]];
+const B10=[
+["MC",.33/2,"煌龍 サッヴァーク|“罰怒”ブランド"],
+["SR",1.17/7,"ガンバトラーG7|ガチャンコ ガチロボ|勝利龍装 クラッシュ“覇道”|界王類絶対目 ワルド・ブラッキオ"],
+["SR",1.17/7-.03,"S級宇宙 vアダムスキー/スペース・ウィズイン|S級不死 デッドエンドゾーン/デッド・スクリーム|S級原始 サンマックス"],
+["SR",.03,"S級宇宙 vアダムスキー/スペース・ウィズイン（Sec）|S級不死 デッドエンドゾーン/デッド・スクリーム（Sec）|S級原始 サンマックス（Sec）"],
+["VR",4.5/11,"天ニ煌メク龍終ノ裁キ|奇石 ミクセル/ジャミング・チャフ|ドラゴンズ・サイン|氷牙アクア・マルガレーテ卿/スペルブック・チャージャー|水晶の記録 ゼノシャーク/クリスタル・メモリー|凶鬼悪号 デモンスパイン/デーモン・ハンド|悪魔龍 ダークマスターズ|龍装車 マグマジゴク/地獄スクラッパー|“必駆”蛮触礼亞|黒豆だんしゃく/白米男しゃく|獰猛なる大地"],
+["R",11/13,"DG ～裁キノ刻～|夢のジョー星|サッヴァーク ～正義ノ裁キ～|トライガード・チャージャー|貝獣 パウアー|異端流し オニカマス|偽りの星夜 ブラック・オブ・ライオネル|追憶人形ラビリピト|お騒がせチューザ|ダチッコ・チュリス|獣軍隊 ヤドック|轟音 ザ・ブラックV|ボルシャック・サンナックル・NEX"],
+["UC",2,"ジョジョジョ・ジョーカーズ|剣参ノ裁キ|水面護り ハコフ/蓄積された魔力の縛り|ミスティック・クリエーション|堕呪 ゴンパドゥ|不死 ゾンビーバー|ステニャンコ|スラッシュ・チャージャー|スニーク戦車 オーリー/トゲ玉・キャノンボール|温泉 湯あたり地獄|メラメラ・ジョーカーズ|恋愛妖精アジサイ|桜風妖精ステップル|タイク・タイソンズ|オンセン・ボイラー"],
+["C",53/17,"パーリ騎士|ヤッタレマン|一番隊 クリスタ|予言者クルト|憤怒スル破面ノ裁キ|貪欲な若魔導士 ミノミー|サイバー・チューン|愛縁の堕天カナサンド|爆撃男|一番隊 バギン16号|一番隊 チュチュリス|花美師ハナコ|イチゴッチ・タンク/レッツ・ゴイチゴ|雪精 ジャーベル|原始 サンナップ|【問2】ノロン⤴|風の1号 ハムカツマン"]];
+const P=[["【第34弾 轟破と極弾】",D34],["【第35弾 無月と終葬】",D35],["【第36弾 極罠と聖剣】",D36],["【DMPX-03 PRECIOUS IDOL FESTIVAL】",DI],["【第37弾 虹帝∞命動】",D37],["【DMPX-04 PLAY'S TWINPACT PROJECT PACK】",X4],["【DMPB-10 LEGEND OF PLAY'S 2027】",B10]];
+const rates=P.map(()=>[]),$=id=>document.getElementById(id),names=[],rar=[],idx={},pk=[],sets=P.map(()=>({cards:[],cum:[],total:0}));
+P.forEach(([,D],k)=>{const S=sets[k];for(const [r,p,str] of D)for(const n of str.split("|")){const b=n.replace(/（(Sec\d?|UGC|PCC)）$/,"");if(!(b in idx)){idx[b]=names.length;names.push(b);rar.push(r);pk.push(k)}S.cards.push(idx[b]);(rates[k][idx[b]]??=[0,0,0])[/（Sec/.test(n)?1:/（PCC/.test(n)?2:0]+=p;S.cum.push(S.total+=p)}});
+const BG=["聖","氷","冥","炎"].map(x=>"天地命動 バラギアラ/輪廻暴"+x).concat("天地命動 バラギアラ/天上天下輪廻独尊").map(b=>{const i=idx[b]=names.length;names.push(b);rar.push("バラギアラ5種");pk.push(4);rates[4][i]=[.09,.03,0];return i});
+const group=(id,title)=>{const g=document.createElement("details"),h=document.createElement("summary");g.className="pack";h.textContent=title;g.append(h);$(id).append(g);return g};
+try{for(const k of["pats2","own"]){const s=localStorage.getItem(k);if(s)localStorage.setItem(k,s.replaceAll("神聖牙 スターゲイザー","神聖岐 スターゲイザー"))}}catch(e){}
+const DEF=["000801af98efc73ecf58565efe001f14eb640bbcf7ffb7b7d20008217072a066951a7cdea00000860844030d0d38a60e5ea0422a9c70cefc9feb7bf3132426668889b540888b44d43502129b20100c","001b41af9b6ef63cdfde53def6865f1eebf72bfdf7ffb7f7fa00d8717572a26697befcffa205c9deae7e0b8f1dbeaf6e5fe042babcf2ceff9ffb7bf77326a6769c89b7448d8b46dcb782129b24199c","a61bc1af9fefff3fdfdef3fefe867f9eebffabfdf7ffb7f7fa00d8717572a26697bffcffb285c9deaefe1b8f1dbeaf6e5fe06ababcf2cfff9ffb7bf77326b6779ca9b7c6ad8b4eddb78293db24199c"],DEFN=627;
+const DESC=["カードとして強くても非環境は分解","環境デッキ採用候補レベルすら分解","1週間後に辞める人向けの分解"];
+const defaults=()=>{const a=DEF.map(h=>{const p=new Set();for(let i=0;i<h.length*4;i++)if(parseInt(h[i>>2],16)>>(i&3)&1)p.add(names[i<DEFN?i:BG[i-DEFN]]);return p});
+ const zero=new Set(),all=new Set(names);a.forEach((p,i)=>p.desc=DESC[i]);zero.tag="余剰のみ";all.tag="全分解";return[zero,...a,all]};
+const unpack=(v,t,e)=>v.map((x,i)=>{const p=new Set(x);if(t&&t[i])p.tag=t[i]==="余剰"?"余剰のみ":t[i];const d=e?e[i]:t&&t[0]&&DESC[i-1];if(d)p.desc=d;return p});
+let L=[],cur=0,pats=defaults(),last=null;
+const relabel=()=>{let k=0;L=pats.map(p=>p.tag||"ABCDEFGHIJKLMNOPQRSTUVWXYZ"[k++]+"案")};
+try{const v=JSON.parse(localStorage.getItem("pats2")||"null");if(v)pats=unpack(v.p,v.t,v.e)}catch(e){}
+{const d=defaults();pats=d.map(x=>pats.find(p=>x.tag?p.tag===x.tag:p.desc===x.desc)||x).concat(pats.filter(p=>!p.tag&&!p.desc))}
+relabel();
+const save=()=>{try{localStorage.setItem("pats2",JSON.stringify({p:pats.map(x=>[...x]),t:pats.map(x=>x.tag||""),e:pats.map(x=>x.desc||"")}))}catch(e){}};
+const refresh=[],groups={};
+const pct=(set,ids)=>{const n=ids.filter(i=>set.has(names[i])).length;return[n,Math.round(n/ids.length*100)]};
+const changed=()=>{save();refresh.forEach(x=>x())};
+const undos=[];
+let own=names.map(()=>0);
+try{const v=JSON.parse(localStorage.getItem("own")||"{}");own=names.map(n=>v[n]||0)}catch(e){}
+const saveOwn=()=>{try{localStorage.setItem("own",JSON.stringify(Object.fromEntries(names.map((n,i)=>[n,own[i]]))))}catch(e){}};
+const snap=()=>{undos.push([pats.map(x=>[...x]),cur,[...own],pats.map(x=>x.tag),pats.map(x=>x.desc||"")]);$("undo").disabled=false};
+const ownRefresh=[];
+P.forEach(([pn],k)=>{const g=group("own",pn);for(const r in PT){
+ if(!names.some((_,i)=>rar[i]===r&&rates[k][i]))continue;
+ const d=document.createElement("details"),s=document.createElement("summary");s.textContent=r;d.append(s);
+ names.forEach((n,i)=>{if(rar[i]!==r||!rates[k][i])return;
+  const row=document.createElement("div"),t=document.createElement("span");row.className="o";t.textContent=n;row.append(t);
+  const boxes=[1,2,3,4].map(k=>{const c=document.createElement("input");c.type="checkbox";c.setAttribute("aria-label",n+" "+k+"枚目");
+   c.onchange=()=>{snap();own[i]=c.checked?k:k-1;saveOwn();ownRefresh.forEach(x=>x())};row.append(c);return c});
+  ownRefresh.push(()=>boxes.forEach((c,j)=>c.checked=j<own[i]));d.append(row)});
+ g.append(d)}});
+P.forEach(([pn],k)=>{const g=group("list",pn);for(const r in PT){
+ if(!names.some((_,i)=>rar[i]===r&&rates[k][i]))continue;
+ const d=document.createElement("details"),ids=names.map((_,i)=>i).filter(i=>rar[i]===r&&rates[k][i]),boxes=[];
+ d.append(document.createElement("summary"));
+ const all=document.createElement("button");all.textContent="すべて切り替え";d.append(all);
+ for(const i of ids){const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";
+  c.onchange=()=>{snap();c.checked?pats[cur].add(names[i]):pats[cur].delete(names[i]);changed()};boxes.push([c,names[i]]);const t=document.createElement("span"),v=document.createElement("small"),[a,b,e]=rates[k][i];t.textContent=names[i];v.textContent=[a&&a.toFixed(2)+"%",b&&"Sec "+b.toFixed(2)+"%",e&&"PCC "+e.toFixed(2)+"%"].filter(Boolean).join("＋");l.append(c,t,v);d.append(l)}
+ all.onclick=()=>{snap();const v=!boxes.every(([c])=>c.checked);boxes.forEach(([,n])=>v?pats[cur].add(n):pats[cur].delete(n));changed()};
+ refresh.push(()=>{boxes.forEach(([c,n])=>c.checked=pats[cur].has(n));const[n,p]=pct(pats[cur],ids);d.firstChild.innerHTML=`<span class="sm"><span>${r.replace("5種","")}</span><span>${n}/${ids.length}種</span><span class="p">${p}%</span><span class="g" aria-hidden="true"><i style="width:${p}%"></i></span></span>`});g.append(d)}});
+function show(){
+ relabel();
+ $("tabs").innerHTML="";
+ pats.forEach((_,i)=>{const b=document.createElement("button");b.textContent=L[i];b.setAttribute("aria-pressed",i===cur);b.onclick=()=>{cur=i;$("msg").textContent="";show()};$("tabs").append(b)});
+ if(pats.length<26){const b=document.createElement("button");b.textContent="＋";b.setAttribute("aria-label","パターンを追加");b.onclick=()=>{snap();pats.push(new Set());cur=pats.length-1;save();show()};$("tabs").append(b)}
+ $("src").innerHTML=pats.map((_,i)=>i===cur?"":`<option value="${i}">${L[i]}をコピー元にする</option>`).join("");
+ $("del").hidden=!!(pats[cur].tag||pats[cur].desc);delete $("del").dataset.ok;$("del").textContent=`${L[cur]}を削除`;
+ refresh.forEach(x=>x());ownRefresh.forEach(x=>x())}
+$("scope").innerHTML='<option value="">全弾</option>'+P.map(([n],k)=>`<option value="${k}">${n}</option>`).join("");
+$("copy").onclick=()=>{const i=+$("src").value,v=$("scope").value;snap();if(v===""){const{tag,desc}=pats[cur];pats[cur]=Object.assign(new Set(pats[i]),{tag,desc})}else names.forEach((n,c)=>{if(rates[+v][c])pats[i].has(n)?pats[cur].add(n):pats[cur].delete(n)});changed();$("msg").textContent=`${L[i]}の${v===""?"全弾":P[+v][0]}のチェックを${L[cur]}にコピーしました。`};
+$("del").onclick=()=>{const b=$("del");if(!b.dataset.ok){b.dataset.ok=1;b.textContent="もう一度押すと削除";setTimeout(()=>{delete b.dataset.ok;b.textContent=`${L[cur]}を削除`},3000);return}
+ const gone=L[cur];snap();pats.splice(cur,1);cur=Math.min(cur,pats.length-1);save();show();$("msg").textContent=`${gone}を削除しました。`};
+$("undo").onclick=()=>{const[p,c,o,t,e]=undos.pop();pats=unpack(p,t,e);cur=c;own=o;save();saveOwn();$("undo").disabled=!undos.length;$("msg").textContent="";show()};
+show();
+$("reset").onclick=()=>{const b=$("reset"),label="チェックをデフォルトに戻す";if(!b.dataset.ok){b.dataset.ok=1;b.textContent="もう一度押すと戻す";setTimeout(()=>{delete b.dataset.ok;b.textContent=label},3000);return}
+ delete b.dataset.ok;b.textContent=label;snap();pats=defaults();cur=0;save();show();$("msg").textContent="パターンをデフォルトに戻しました。"};
+$("exp").onclick=()=>{const t=$("code");t.value=pats.map((s,j)=>{let h="";for(let i=0;i<names.length;i+=4){let v=0;for(let b=0;b<4;b++)if(s.has(names[i+b]))v|=1<<b;h+=v.toString(16)}return L[j]+":"+h}).join("\n");t.hidden=false;t.select();try{navigator.clipboard.writeText(t.value).catch(()=>{})}catch(e){}};
+const RK=Object.keys(PT);
+function once(counts,A,B){
+ const from=sets.map(()=>new Int32Array(names.length));
+ const n=new Int32Array(names.length),q=new Int32Array(names.length);let mc=0,sr=0,pr=0;
+ sets.forEach(({cards,cum,total},j)=>{for(let k=0;k<counts[j]*5;k++){if(j===4&&k%5===0&&Math.random()<.0012){for(const i of BG){from[j][i]++;Math.random()<.07?(q[i]++,pr++):n[i]++}k+=4;continue}const x=Math.random()*total;let lo=0,hi=cum.length-1;
+  while(lo<hi){const m=(lo+hi)>>1;x<cum[m]?hi=m:lo=m+1}
+  const i=cards[lo];from[j][i]++;if(Math.random()<.07){q[i]++;pr++}else n[i]++;
+  if(rar[i]==="MC")mc++;else if(rar[i]==="SR")sr++}});
+ const pts=pats.map((off,a)=>{let pt=0;
+ for(let i=0;i<names.length;i++){const all=off.has(names[i]),ex=all?n[i]+q[i]:Math.max(0,own[i]+n[i]+q[i]-4),p=Math.min(q[i],ex);const v=p*PT[rar[i]][1]+(ex-p)*PT[rar[i]][0],h=all&&$("ownbreak").checked?own[i]*PT[rar[i]][0]:0,r=RK.indexOf(rar[i]),d=n[i]+q[i];
+  pt+=v+h;B[a][r]+=v+h;A[a][P.length]+=d?h:v+h;
+  if(d)for(let j=0;j<P.length;j++)if(from[j][i])A[a][j]+=v*from[j][i]/d}
+ return pt});
+ return{pts,mc,sr,pr}}
+const f=v=>Math.round(v).toLocaleString("ja-JP");
+const nice=v=>{const b=10**Math.floor(Math.log10(v));return b*[1,2,5,10].find(m=>m*b>=v)};
+const mean=s=>s.reduce((a,b)=>a+b)/s.length,med=s=>(s[499]+s[500])/2;
+function draw(){
+ if(!last)return;const{S}=last,same=$("same").checked;
+ const range=a=>{let lo=Math.min(...a.map(s=>s[10])),hi=Math.max(...a.map(s=>s[989]));const st=nice((hi-lo)/5||10);lo=Math.floor(lo/st)*st;hi=Math.max(lo+st,Math.ceil(hi/st)*st);return{lo,hi,st,n:Math.round((hi-lo)/st)*8}};
+ const bins=(s,g)=>{const h=Array(g.n).fill(0);s.forEach(v=>{if(v>=g.lo&&v<=g.hi)h[Math.min(g.n-1,Math.floor((v-g.lo)/(g.hi-g.lo)*g.n))]++});return h};
+ const G=S.map(s=>range(same?S:[s])),H=S.map((s,j)=>bins(s,G[j]));
+ const shared=Math.max(...H.flat());
+ $("hist").innerHTML=H.map((h,j)=>{const g=G[j],s=S[j],m=same?shared:Math.max(...h),ys=Math.max(1,nice(m/5)),top=Math.ceil(m/ys)*ys;
+  const x=v=>(v-g.lo)/(g.hi-g.lo)*100,yt=[],xt=[];for(let v=0;v<=top;v+=ys)yt.push(v);for(let v=g.lo;v<=g.hi+1e-6;v+=g.st)xt.push(v);
+  return`<div class="chart"><h3>${L[j]}</h3><p>平均 ${f(mean(s))} ／ 中央値 ${f(med(s))}</p><div class="ya">${yt.map(v=>`<span style="bottom:${v/top*100}%">${v}</span>`).join("")}</div><div class="plot">${yt.map(v=>`<u style="bottom:${v/top*100}%"></u>`).join("")}${h.map((c,k)=>`<i style="left:${k/g.n*100}%;width:${80/g.n}%;height:${c/top*100}%"></i>`).join("")}<s style="left:${x(mean(s))}%"></s><s class="med" style="left:${x(med(s))}%"></s></div><div class="xa">${xt.map(v=>`<span style="left:${x(v)}%">${f(v)}</span>`).join("")}</div></div>`}).join("")}
+$("same").onchange=draw;
+try{$("ownbreak").checked=localStorage.getItem("ownbreak")==="1"}catch(e){}
+$("ownbreak").onchange=()=>{try{localStorage.setItem("ownbreak",$("ownbreak").checked?"1":"0")}catch(e){}};
+$("run").onclick=()=>{
+ const counts=P.map((_,k)=>{const e=$("packs"+k),v=Math.min(1000,Math.max(0,Math.floor(+e.value)||0));e.value=v;return v});
+ if(!counts.some(v=>v)){$("warn").textContent="どれかの弾に1パック以上を指定してください。";return}$("warn").textContent="";
+ const A=pats.map(()=>Array(P.length+1).fill(0)),B=pats.map(()=>Array(RK.length).fill(0));
+ const res=Array.from({length:1000},()=>once(counts,A,B));
+ const S=pats.map((_,j)=>res.map(r=>r.pts[j]).sort((a,b)=>a-b)),head=S.map((_,j)=>`<th>${L[j]}</th>`).join("");
+ const M=[["平均",mean],["中央値",med],["下位10%",s=>s[99]],["上位10%",s=>s[900]],["最小",s=>s[0]],["最大",s=>s[999]]];
+ $("stats").innerHTML=`<tr><th></th>${head}</tr>`+M.map(([k,fn])=>`<tr${k==="平均"?' class="avg"':""}><td>${k}</td>${S.map(s=>`<td>${f(fn(s))}</td>`).join("")}</tr>`).join("");
+ $("rows").innerHTML=`<thead><tr><th>回</th>${head}<th>MC</th><th>SR</th><th>プレミアム</th></tr></thead><tbody>`+res.map((r,i)=>`<tr><td>${i+1}</td>${r.pts.map(v=>`<td>${f(v)}</td>`).join("")}<td>${r.mc}</td><td>${r.sr}</td><td>${r.pr}</td></tr>`).join("")+"</tbody>";
+ const table=(id,title,labels,V)=>{const R=labels.map((l,i)=>[l,V.map(x=>x[i]/1000)]).filter(([,v])=>v.some(x=>x)),m=Math.max(1,...R.flatMap(([,v])=>v));
+  $(id).innerHTML=`<thead><tr><th>${title}</th>${head}</tr></thead><tbody>`+R.map(([l,v])=>`<tr><td>${l}</td>${v.map(x=>`<td>${f(x)}<em style="width:${x/m*100}%"></em></td>`).join("")}</tr>`).join("")+`</tbody><tfoot><tr><td>合計</td>${V.map(x=>`<td>${f(x.reduce((a,b)=>a+b)/1000)}</td>`).join("")}</tr></tfoot>`};
+ table("bySet","弾",[...P.map(([n])=>n.slice(1).split(" ")[0]),"手持ちのみ"],A);
+ table("byRar","レアリティ",RK,B);
+ last={S};draw();
+ $("out").hidden=false;$("stats").scrollIntoView()};
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>$("packs"+b.dataset.k).value=b.dataset.p);
+</script></body></html>
